@@ -1,5 +1,6 @@
 package local.jiege.hook.gallery;
 
+import local.jiege.settings.Lang;
 import android.content.ActivityNotFoundException;
 import android.content.Context;
 import android.content.Intent;
@@ -68,7 +69,7 @@ public final class AddressNavigation {
                 return;
             }
             List<Intent> maps = mapIntents(location[0], location[1], address);
-            Intent intent = Intent.createChooser(maps.remove(0), "打开地图")
+            Intent intent = Intent.createChooser(maps.remove(0), Lang.tr("打开地图"))
                 .putExtra(Intent.EXTRA_INITIAL_INTENTS, maps.toArray(new Intent[0]))
                 .putExtra(AUTO_LAUNCH_SINGLE_CHOICE, true);
             new Handler(Looper.getMainLooper()).post(() -> {

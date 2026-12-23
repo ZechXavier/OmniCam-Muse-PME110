@@ -130,6 +130,9 @@ public final class ModuleSettings {
     public static final int FILTER_PANEL_SWIPE_UP = 1;
     public static final int FILTER_PANEL_LONG_PRESS = 2;
 
+    /** UI language (Lang.SYSTEM / CHINESE / ENGLISH), integer. Camera and gallery read it when they start. */
+    public static final String LANGUAGE = "language";
+
     private ModuleSettings() {}
 
     public static String defaultString(String key) {
@@ -140,6 +143,7 @@ public final class ModuleSettings {
     }
 
     public static int defaultInt(String key) {
+        if (LANGUAGE.equals(key)) return Lang.SYSTEM;
         if (SHUTTER_VOLUME.equals(key)) return 60;
         if (FILTER_PANEL_TRIGGER.equals(key)) return FILTER_PANEL_SWIPE_UP;
         if (NATURAL_SOFTEN.equals(key)) return 0;

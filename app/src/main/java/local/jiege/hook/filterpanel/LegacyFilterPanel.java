@@ -1,5 +1,6 @@
 package local.jiege.hook.filterpanel;
 
+import local.jiege.settings.Lang;
 import android.app.Activity;
 import android.content.Context;
 import android.content.ContextWrapper;
@@ -569,7 +570,8 @@ public final class LegacyFilterPanel {
             if (ownItems.contains(item)) continue;
             String type = (String) XposedHelpers.getObjectField(item, "mType");
             FilterEntry entry = type == null ? null : FilterCatalog.get(scope).find(type);
-            String name = entry != null && entry.title != null ? entry.title
+            String name = entry != null && entry.title != null
+                    ? entry.source == FilterEntry.Source.IMPORTED ? entry.title : Lang.tr(entry.title)
                 : standard != 0 && noneName != null && noneName.equals(XposedHelpers.getObjectField(item, "mName")) ? resources.getString(standard) : null;
             if (name != null) items.set(i, item(classLoader, type, name));
         }

@@ -1,5 +1,7 @@
 package local.jiege.ui
 
+import local.jiege.settings.Lang.tr
+import local.jiege.settings.Lang.trf
 import android.content.Context
 import android.net.Uri
 import android.provider.OpenableColumns
@@ -93,12 +95,12 @@ fun MasterFilterScreen(padding: PaddingValues, scroll: NestedScrollConnection, s
     fun run(action: String, quiet: Boolean = false, work: suspend () -> String) {
         if (busy) return
         busy = true
-        if (!quiet) status = "正在$action…"
+        if (!quiet) status = trf("正在%s…", action)
         scope.launch {
             val result = try {
                 withContext(Dispatchers.IO) { work() }
             } catch (error: Throwable) {
-                "$action 失败：${error.message ?: error.javaClass.simpleName}"
+                trf("%1\$s 失败：%2\$s", action, error.message ?: error.javaClass.simpleName)
             }
             if (!quiet) status = result
             busy = false
@@ -110,7 +112,7 @@ fun MasterFilterScreen(padding: PaddingValues, scroll: NestedScrollConnection, s
 
     val importLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
         if (uris.isEmpty()) return@rememberLauncherForActivityResult
-        run("导入") {
+        run(tr("导入")) {
             val header = MasterFilters.header(context)
             val failed = mutableListOf<String>()
             var done = 0
@@ -120,27 +122,27 @@ fun MasterFilterScreen(padding: PaddingValues, scroll: NestedScrollConnection, s
                     context.contentResolver.openInputStream(uri)!!.use { store.importCube(name, it, header) }
                     done++
                 } catch (error: Throwable) {
-                    failed += "$name（${error.message ?: error.javaClass.simpleName}）"
+                    failed += trf("%s（%s）", name, error.message ?: error.javaClass.simpleName)
                 }
             }
             buildString {
-                append("已导入 $done 个 LUT")
-                if (failed.isNotEmpty()) append("；${failed.size} 个失败：${failed.joinToString("、")}")
+                append(trf("已导入 %d 个 LUT", done))
+                if (failed.isNotEmpty()) append(trf("；%1\$d 个失败：%2\$s", failed.size, failed.joinToString(tr("、"))))
             }
         }
     }
     val backupLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/zip")) { uri ->
         if (uri == null) return@rememberLauncherForActivityResult
-        run("备份") {
+        run(tr("备份")) {
             context.contentResolver.openOutputStream(uri)!!.use { store.backup(it) }
-            "已备份，包含导入的 LUT"
+            tr("已备份，包含导入的 LUT")
         }
     }
     val restoreLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri == null) return@rememberLauncherForActivityResult
-        run("恢复") {
+        run(tr("恢复")) {
             context.contentResolver.openInputStream(uri)!!.use { store.restore(it) }
-            "已从备份恢复"
+            tr("已从备份恢复")
         }
     }
 
@@ -160,37 +162,37 @@ fun MasterFilterScreen(padding: PaddingValues, scroll: NestedScrollConnection, s
             if (!hasCamera) {
                 Card(modifier = Modifier.padding(horizontal = 12.dp).padding(top = 12.dp)) {
                     Text(
-                        text = "还没有读到相机的滤镜列表，请先打开一次相机",
+                        text = tr("还没有读到相机的滤镜列表，请先打开一次相机"),
                         style = MiuixTheme.textStyles.body2,
                         modifier = Modifier.padding(16.dp),
                     )
                 }
             }
-            SmallTitle(text = "拍照模式")
+            SmallTitle(text = tr("拍照模式"))
             Card(modifier = Modifier.padding(horizontal = 12.dp).padding(bottom = 12.dp)) {
                 SettingSwitch(
                     store = settings,
                     key = ModuleSettings.NORMAL_FOLLOWS_MASTER,
-                    title = "拍照模式同步大师滤镜列表",
-                    summary = "拍照、人像和哈苏超清（开启调色盘时）使用下面的顺序和显示状态，并加入大师的扩展滤镜",
+                    title = tr("拍照模式同步大师滤镜列表"),
+                    summary = tr("拍照、人像和哈苏超清（开启调色盘时）使用下面的顺序和显示状态，并加入大师的扩展滤镜"),
                 )
             }
-            SmallTitle(text = "特殊效果")
+            SmallTitle(text = tr("特殊效果"))
             Card(modifier = Modifier.padding(horizontal = 12.dp).padding(bottom = 12.dp)) {
                 SettingSwitch(
                     store = settings,
                     key = ModuleSettings.MASTER_EFFECT_NEON,
-                    title = "霓虹",
-                    summary = "套用普通模式 800T 的光晕与颗粒",
+                    title = tr("霓虹"),
+                    summary = tr("套用普通模式 800T 的光晕与颗粒"),
                 )
                 SettingSwitch(
                     store = settings,
                     key = ModuleSettings.MASTER_EFFECT_PORTRA,
-                    title = "和光",
-                    summary = "套用普通模式 Portra 的高光溢光，颗粒保持大师模式设置",
+                    title = tr("和光"),
+                    summary = tr("套用普通模式 Portra 的高光溢光，颗粒保持大师模式设置"),
                 )
             }
-            SmallTitle(text = "显示中（${shown.size}）· 长按拖动排序")
+            SmallTitle(text = trf("显示中（%d）· 长按拖动排序", shown.size))
         }
         items(shown, key = { it.id }) { row ->
             FilterRow(
@@ -207,19 +209,19 @@ fun MasterFilterScreen(padding: PaddingValues, scroll: NestedScrollConnection, s
                         val to = rows.indexOfFirst { it.id == row.id }
                         draggingId = null
                         dragOffset = 0f
-                        if (from > 0 && to > 0 && from != to) run("排序", quiet = true) { store.move(from, to); "" }
+                        if (from > 0 && to > 0 && from != to) run(tr("排序"), quiet = true) { store.move(from, to); "" }
                     },
                     onCancel = { draggingId = null; dragOffset = 0f; reload() },
                 ),
-                onToggle = { checked -> run("设置", quiet = true) { store.setVisible(row.id, checked); "" } },
+                onToggle = { checked -> run(tr("设置"), quiet = true) { store.setVisible(row.id, checked); "" } },
                 onDelete = { pendingDelete = row },
             )
         }
         if (hidden.isNotEmpty()) {
             item(key = "hidden-title") {
-                SmallTitle(text = "已隐藏（${hidden.size}）")
+                SmallTitle(text = trf("已隐藏（%d）", hidden.size))
                 Text(
-                    text = "隐藏的滤镜不出现在滤镜条上，绑定它们的预设照常可用。",
+                    text = tr("隐藏的滤镜不出现在滤镜条上，绑定它们的预设照常可用。"),
                     style = MiuixTheme.textStyles.footnote1,
                     color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
                     modifier = Modifier.padding(start = 24.dp, end = 24.dp, bottom = 8.dp),
@@ -240,33 +242,33 @@ fun MasterFilterScreen(padding: PaddingValues, scroll: NestedScrollConnection, s
                             val to = rows.indexOfFirst { it.id == row.id }
                             draggingId = null
                             dragOffset = 0f
-                            if (from > 0 && to > 0 && from != to) run("排序", quiet = true) { store.move(from, to); "" }
+                            if (from > 0 && to > 0 && from != to) run(tr("排序"), quiet = true) { store.move(from, to); "" }
                         },
                         onCancel = { draggingId = null; dragOffset = 0f; reload() },
                     ),
-                    onToggle = { checked -> run("设置", quiet = true) { store.setVisible(row.id, checked); "" } },
+                    onToggle = { checked -> run(tr("设置"), quiet = true) { store.setVisible(row.id, checked); "" } },
                     onDelete = { pendingDelete = row },
                 )
             }
         }
         item(key = "manage") {
-            SmallTitle(text = "导入与备份", modifier = Modifier.padding(top = 8.dp))
+            SmallTitle(text = tr("导入与备份"), modifier = Modifier.padding(top = 8.dp))
             Card(modifier = Modifier.padding(horizontal = 12.dp)) {
                 BasicComponent(
-                    title = "导入 LUT",
-                    summary = "可多选 Rec.709 的 .cube 文件",
+                    title = tr("导入 LUT"),
+                    summary = tr("可多选 Rec.709 的 .cube 文件"),
                     onClick = { importLauncher.launch(arrayOf("*/*")) },
                     enabled = !busy,
                 )
                 BasicComponent(
-                    title = "备份配置",
-                    summary = "导出顺序、显示开关和导入的 LUT",
-                    onClick = { backupLauncher.launch("大师滤镜备份.zip") },
+                    title = tr("备份配置"),
+                    summary = tr("导出顺序、显示开关和导入的 LUT"),
+                    onClick = { backupLauncher.launch(tr("大师滤镜备份.zip")) },
                     enabled = !busy,
                 )
                 BasicComponent(
-                    title = "从备份恢复",
-                    summary = "覆盖当前配置和导入的 LUT",
+                    title = tr("从备份恢复"),
+                    summary = tr("覆盖当前配置和导入的 LUT"),
                     onClick = { restoreLauncher.launch(arrayOf("application/zip", "application/octet-stream", "*/*")) },
                     enabled = !busy,
                 )
@@ -284,11 +286,11 @@ fun MasterFilterScreen(padding: PaddingValues, scroll: NestedScrollConnection, s
 
     pendingDelete?.let { row ->
         ConfirmDialog(
-            title = "删除导入的滤镜",
-            message = "删除“${row.title}”？相机里绑定这个滤镜的预设也会一起删除。",
+            title = tr("删除导入的滤镜"),
+            message = trf("删除“%s”？相机里绑定这个滤镜的预设也会一起删除。", row.title),
             onConfirm = {
                 pendingDelete = null
-                run("删除") { store.deleteImported(row.id); "已删除“${row.title}”" }
+                run(tr("删除")) { store.deleteImported(row.id); trf("已删除“%s”", row.title) }
             },
             onDismiss = { pendingDelete = null },
         )
@@ -322,9 +324,9 @@ private fun FilterRow(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(modifier = Modifier.weight(1f).padding(vertical = 10.dp)) {
-            Text(text = row.title, style = MiuixTheme.textStyles.body1, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(text = if (row.imported) row.title else tr(row.title), style = MiuixTheme.textStyles.body1, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(
-                text = row.category,
+                text = tr(row.category),
                 style = MiuixTheme.textStyles.footnote1,
                 color = colors.onSurfaceVariantSummary,
                 maxLines = 1,
@@ -333,12 +335,12 @@ private fun FilterRow(
         }
         if (row.imported) {
             IconButton(onClick = onDelete, enabled = !busy) {
-                Icon(imageVector = MiuixIcons.Basic.Close, contentDescription = "删除", tint = colors.onSurfaceVariantSummary, modifier = Modifier.size(18.dp))
+                Icon(imageVector = MiuixIcons.Basic.Close, contentDescription = tr("删除"), tint = colors.onSurfaceVariantSummary, modifier = Modifier.size(18.dp))
             }
             Spacer(Modifier.width(4.dp))
         }
         if (row.fixed) {
-            Text(text = "固定", style = MiuixTheme.textStyles.body2, color = colors.onSurfaceVariantSummary, modifier = Modifier.padding(end = 4.dp))
+            Text(text = tr("固定"), style = MiuixTheme.textStyles.body2, color = colors.onSurfaceVariantSummary, modifier = Modifier.padding(end = 4.dp))
         } else {
             Switch(checked = row.visible, enabled = !busy, onCheckedChange = onToggle)
         }
@@ -415,8 +417,8 @@ private fun ConfirmDialog(title: String, message: String, onConfirm: () -> Unit,
                     modifier = Modifier.fillMaxWidth().padding(top = 20.dp),
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
-                    TextButton(text = "取消", onClick = onDismiss, modifier = Modifier.weight(1f))
-                    TextButton(text = "删除", onClick = onConfirm, modifier = Modifier.weight(1f))
+                    TextButton(text = tr("取消"), onClick = onDismiss, modifier = Modifier.weight(1f))
+                    TextButton(text = tr("删除"), onClick = onConfirm, modifier = Modifier.weight(1f))
                 }
             }
         }

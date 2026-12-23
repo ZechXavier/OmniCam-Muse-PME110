@@ -34,6 +34,7 @@ $sources += @(Get-ChildItem (Join-Path $project 'app/src/main/java/local/jiege/l
 $sources += (Join-Path $project 'app/src/main/java/local/jiege/settings/MasterFilterContract.java')
 $sources += (Join-Path $project 'app/src/main/java/local/jiege/settings/MasterFilterStore.java')
 $sources += (Join-Path $project 'app/src/main/java/local/jiege/settings/ModuleSettings.java')
+$sources += (Join-Path $project 'app/src/main/java/local/jiege/settings/Lang.java')
 $sources += (Join-Path $project 'app/src/main/java/local/jiege/settings/LaunchModes.java')
 $sources += (Join-Path $project 'app/src/main/java/local/jiege/settings/ModelPresets.java')
 $sources += (Join-Path $PSScriptRoot 'MasterLooksOfflineTest.java')

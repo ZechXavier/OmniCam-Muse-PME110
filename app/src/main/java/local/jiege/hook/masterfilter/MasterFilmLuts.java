@@ -1,5 +1,6 @@
 package local.jiege.hook.masterfilter;
 
+import local.jiege.settings.Lang;
 import android.widget.TextView;
 import de.robv.android.xposed.XC_MethodHook;
 import de.robv.android.xposed.XposedBridge;
@@ -38,7 +39,8 @@ final class MasterFilmLuts {
     /** Title for a filter type in a scope, or null to keep the camera's name. */
     private static String titleFor(FilterScope scope, String type) {
         FilterEntry entry = FilterCatalog.get(scope).find(type);
-        return entry == null ? null : entry.title;
+        if (entry == null) return null;
+        return entry.source == FilterEntry.Source.IMPORTED ? entry.title : Lang.tr(entry.title);
     }
 
     private static void hookTitles(ClassLoader loader) {

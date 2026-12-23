@@ -1,5 +1,8 @@
 package local.jiege.hook;
 
+import local.jiege.hook.common.Settings;
+import local.jiege.settings.Lang;
+import local.jiege.settings.ModuleSettings;
 import de.robv.android.xposed.IXposedHookLoadPackage;
 import de.robv.android.xposed.IXposedHookZygoteInit;
 import de.robv.android.xposed.callbacks.XC_LoadPackage;
@@ -77,12 +80,17 @@ public final class ModuleEntry implements IXposedHookLoadPackage, IXposedHookZyg
         Symbols.setModulePath(param.modulePath);
     }
 
+    private static void applyLanguage() {
+        Log.guard("Language", "UI language", () -> Lang.apply(Settings.getInt(ModuleSettings.LANGUAGE)));
+    }
+
     @Override public void handleLoadPackage(XC_LoadPackage.LoadPackageParam param) {
         ClassLoader classLoader = param.classLoader;
         if (SYSTEM.equals(param.packageName)) {
             CameraSoundForced.installSystem(classLoader);
             BatchWatermark.installSystem(classLoader);
         } else if (GALLERY.equals(param.packageName)) {
+            applyLanguage();
             Symbols.install("gallery", classLoader, param.appInfo.sourceDir, param.appInfo.dataDir);
             AddressNavigation.installGallery(classLoader);
             if (!UnmountedGuard.filesMounted()) {
@@ -94,6 +102,7 @@ public final class ModuleEntry implements IXposedHookLoadPackage, IXposedHookZyg
             WatermarkSeriesUnlock.installGallery(classLoader);
             BatchWatermark.installGallery(classLoader);
         } else if (CAMERA.equals(param.packageName)) {
+            applyLanguage();
             // Without the module's /odm files the native hooks would feed the stock libraries the
             // ported POP settings and LUTs, so the guard decides first.
             if (!UnmountedGuard.filesMounted()) {

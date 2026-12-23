@@ -1,5 +1,6 @@
 package local.jiege.ui
 
+import local.jiege.settings.Lang.tr
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
@@ -19,12 +20,12 @@ import top.yukonga.miuix.kmp.basic.SmallTitle
 @Composable
 internal fun PhotoSection(store: SettingsStore, cardModifier: Modifier) {
     var natural by remember { mutableStateOf(store.get(ModuleSettings.NATURAL_MODE)) }
-    SmallTitle(text = "照片")
+    SmallTitle(text = tr("照片"))
     Card(modifier = cardModifier) {
         SettingSwitch(
             store = store,
             key = ModuleSettings.NATURAL_MODE,
-            title = "拍照模式自然化",
+            title = tr("拍照模式自然化"),
             onChange = { natural = it },
         )
         AnimatedVisibility(visible = natural) {
@@ -32,27 +33,27 @@ internal fun PhotoSection(store: SettingsStore, cardModifier: Modifier) {
                 SettingSwitch(
                     store = store,
                     key = ModuleSettings.NATURAL_NO_AI_DETAIL,
-                    title = "关闭 AI 细节增强",
-                    summary = "文字和纹理不再被网络重绘，同时关闭头发锐化",
+                    title = tr("关闭 AI 细节增强"),
+                    summary = tr("文字和纹理不再被网络重绘，同时关闭头发锐化"),
                 )
                 SettingSwitch(
                     store = store,
                     key = ModuleSettings.NATURAL_NO_LCE,
-                    title = "关闭局部对比度增强（LCE）",
+                    title = tr("关闭局部对比度增强（LCE）"),
                 )
                 SettingPercent(
                     store = store,
                     key = ModuleSettings.NATURAL_SOFTEN,
-                    title = "进一步柔化",
-                    summary = "不作用于大师模式和理光模式",
+                    title = tr("进一步柔化"),
+                    summary = tr("不作用于大师模式和理光模式"),
                 )
             }
         }
         SettingSwitch(
             store = store,
             key = ModuleSettings.UNLOCK_25MP,
-            title = "放宽 25MP 自动切换条件",
-            summary = "放宽照度、ISO、温度和运动限制。需在相机设置里选“超清优先”",
+            title = tr("放宽 25MP 自动切换条件"),
+            summary = tr("放宽照度、ISO、温度和运动限制。需在相机设置里选“超清优先”"),
         )
     }
 }

@@ -1,5 +1,6 @@
 package local.jiege.ui
 
+import local.jiege.settings.Lang.tr
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -31,19 +32,19 @@ import top.yukonga.miuix.kmp.utils.overScrollVertical
 internal fun LazyListScope.keyLaunchItems(store: SettingsStore, cardModifier: Modifier, onOpenModes: () -> Unit) {
     item(key = "keylaunch") {
         var on by remember { mutableStateOf(store.get(ModuleSettings.KEY_LAUNCH_MODE_ON)) }
-        SmallTitle(text = "快启键")
+        SmallTitle(text = tr("快启键"))
         Card(modifier = cardModifier) {
             SettingSwitch(
                 store = store,
                 key = ModuleSettings.KEY_LAUNCH_MODE_ON,
-                title = "快启键指定模式",
-                summary = "用快启键打开相机时进入指定模式，不跟随上次使用的模式",
+                title = tr("快启键指定模式"),
+                summary = tr("用快启键打开相机时进入指定模式，不跟随上次使用的模式"),
                 onChange = { on = it },
             )
             AnimatedVisibility(visible = on) {
                 BasicComponent(
-                    title = "启动模式",
-                    summary = LaunchModes.label(store.getString(ModuleSettings.KEY_LAUNCH_MODE)),
+                    title = tr("启动模式"),
+                    summary = tr(LaunchModes.label(store.getString(ModuleSettings.KEY_LAUNCH_MODE))),
                     endActions = { Icon(imageVector = MiuixIcons.Basic.ArrowRight, contentDescription = null, tint = MiuixTheme.colorScheme.onSurfaceVariantSummary) },
                     onClick = onOpenModes,
                 )
@@ -62,11 +63,11 @@ internal fun KeyLaunchModeScreen(padding: PaddingValues, nestedScroll: NestedScr
         contentPadding = PaddingValues(top = padding.calculateTopPadding(), bottom = padding.calculateBottomPadding()),
     ) {
         item(key = "modes") {
-            SmallTitle(text = "快启键打开的模式")
+            SmallTitle(text = tr("快启键打开的模式"))
             Card(modifier = cardModifier) {
                 LaunchModes.NAMES.forEachIndexed { index, name ->
                     RadioButtonPreference(
-                        title = LaunchModes.LABELS[index],
+                        title = tr(LaunchModes.LABELS[index]),
                         selected = name == selected,
                         onClick = {
                             selected = name

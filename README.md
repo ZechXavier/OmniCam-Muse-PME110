@@ -1,5 +1,7 @@
 # OmniCam Muse (PME110 port)
 
+**中文** | [English](README.en.md)
+
 **OPPO Find X9s Pro（PME110，天玑 9500）的相机增强模块。** 由上游 Find X9 Ultra（PMA110）版移植，当前版本 Muse 4.4.4-pme110，适配相机 7.006.121。
 
 Muse 深入原厂 HAL、相机框架和成像链路，重构画质、色彩与交互逻辑，并补回被机型策略拆开的模式与调色资产。

@@ -1,5 +1,6 @@
 package local.jiege.hook.x10;
 
+import local.jiege.settings.Lang;
 import android.content.Context;
 import android.content.res.Resources;
 import android.graphics.Color;
@@ -295,7 +296,7 @@ public final class X10FilterPort {
             if (titleId == 0) throw new IllegalStateException("Missing native X10 filter label resources");
             title.setText(titleId);
         }
-        if (extraLabel != null) label.setText(extraLabel);
+        if (extraLabel != null) label.setText(Lang.tr(extraLabel));
         else label.setText(hintId);
         // The borrowed film type brought its coloured label; 原生质感 uses the white "default" label.
         whiteLabel(label);

@@ -1,5 +1,6 @@
 package local.jiege.hook.palette;
 
+import local.jiege.settings.Lang;
 import de.robv.android.xposed.XC_MethodHook;
 import de.robv.android.xposed.XposedHelpers;
 import java.io.File;
@@ -49,7 +50,7 @@ final class GalleryFilters {
             for (FilterEntry entry : FilterCatalog.get(scope).entries()) {
                 if (!entry.enabled || entry.source == FilterEntry.Source.IMPORTED) continue;
                 if (types.contains(entry.id) || !lutExists(entry.id)) continue;
-                String name = entry.title != null ? entry.title : "R.string." + entry.nameResource;
+                String name = entry.title != null ? Lang.tr(entry.title) : "R.string." + entry.nameResource;
                 XposedHelpers.callMethod(group, "addBack", entry.id, name);
                 added++;
             }

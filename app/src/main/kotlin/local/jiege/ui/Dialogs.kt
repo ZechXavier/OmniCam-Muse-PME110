@@ -1,5 +1,6 @@
 package local.jiege.ui
 
+import local.jiege.settings.Lang.tr
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.runtime.Composable
@@ -17,7 +18,7 @@ internal fun OverlayConfirmDialog(
     confirmText: String,
     onConfirm: () -> Unit,
     onDismiss: () -> Unit,
-    dismissText: String = "取消",
+    dismissText: String = tr("取消"),
 ) {
     OverlayDialog(show = true, title = title, summary = summary, onDismissRequest = onDismiss) {
         DialogButtons(dismissText, onDismiss, confirmText, onConfirm)
