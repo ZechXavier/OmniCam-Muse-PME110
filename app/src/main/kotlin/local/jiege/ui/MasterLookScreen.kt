@@ -1,5 +1,6 @@
 package local.jiege.ui
 
+import local.jiege.settings.Lang.tr
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -119,13 +120,13 @@ fun MasterLookScreen(padding: PaddingValues, nestedScrollConnection: NestedScrol
         contentPadding = PaddingValues(top = padding.calculateTopPadding(), bottom = padding.calculateBottomPadding()),
     ) {
         item(key = "family") {
-            SmallTitle(text = "大师模式色彩")
+            SmallTitle(text = tr("大师模式色彩"))
             Card(modifier = cardModifier) {
                 MasterLooks.FAMILY_LABELS.forEachIndexed { index, label ->
                     val value = MasterLooks.VISIBLE_FAMILIES[index]
                     RadioButtonPreference(
-                        title = label,
-                        summary = MasterLooks.FAMILY_SUMMARIES[index],
+                        title = tr(label),
+                        summary = tr(MasterLooks.FAMILY_SUMMARIES[index]),
                         selected = family == value,
                         onClick = {
                             family = value
@@ -144,12 +145,12 @@ fun MasterLookScreen(padding: PaddingValues, nestedScrollConnection: NestedScrol
         SUB_CHOICES.firstOrNull { it.family == family }?.let { choice ->
             item(key = "sub_${choice.family}") {
                 var selected by remember(choice.key) { mutableStateOf(store.getInt(choice.key)) }
-                SmallTitle(text = choice.title)
+                SmallTitle(text = tr(choice.title))
                 Card(modifier = cardModifier) {
                     choice.labels.forEachIndexed { index, label ->
                         RadioButtonPreference(
-                            title = label,
-                            summary = choice.summaries?.get(index),
+                            title = tr(label),
+                            summary = choice.summaries?.get(index)?.let { tr(it) },
                             selected = selected == index,
                             onClick = {
                                 selected = index
@@ -165,10 +166,10 @@ fun MasterLookScreen(padding: PaddingValues, nestedScrollConnection: NestedScrol
         if (family == MasterLooks.FAMILY_HNCS) {
             item(key = "hncs_curve") {
                 var curve by remember { mutableStateOf(store.getInt(ModuleSettings.MASTER_HNCS_CURVE)) }
-                SmallTitle(text = "色调曲线")
+                SmallTitle(text = tr("色调曲线"))
                 Card(modifier = cardModifier) {
                     MasterLooks.HNCS_CURVE_LABELS.forEachIndexed { index, label ->
-                        RadioButtonPreference(title = label, selected = curve == index, onClick = {
+                        RadioButtonPreference(title = tr(label), selected = curve == index, onClick = {
                             curve = index
                             store.setInt(ModuleSettings.MASTER_HNCS_CURVE, index)
                         })
@@ -179,11 +180,11 @@ fun MasterLookScreen(padding: PaddingValues, nestedScrollConnection: NestedScrol
         if (family == MasterLooks.FAMILY_FILM && !MasterLooks.isPositiveFilm(film)) {
             item(key = "print") {
                 var paper by remember { mutableStateOf(store.getInt(ModuleSettings.MASTER_LOOK_PRINT)) }
-                SmallTitle(text = "相纸／电影拷贝")
+                SmallTitle(text = tr("相纸／电影拷贝"))
                 Card(modifier = cardModifier) {
                     MasterLooks.PRINT_LABELS.forEachIndexed { index, label ->
                         RadioButtonPreference(
-                            title = label,
+                            title = tr(label),
                             selected = paper == index,
                             onClick = {
                                 paper = index
@@ -209,11 +210,11 @@ fun MasterLookScreen(padding: PaddingValues, nestedScrollConnection: NestedScrol
         }
         if (parameters.isNotEmpty()) {
             item(key = "params") {
-                SmallTitle(text = "参数")
+                SmallTitle(text = tr("参数"))
                 Card(modifier = cardModifier) {
                     parameters.forEach { SettingNumber(store, it, resetRevision) }
                     BasicComponent(
-                        title = "恢复默认",
+                        title = tr("恢复默认"),
                         onClick = {
                             parameters.forEach { store.setInt(it.key, it.def) }
                             resetRevision += 1
@@ -223,11 +224,11 @@ fun MasterLookScreen(padding: PaddingValues, nestedScrollConnection: NestedScrol
             }
         }
         if (family != MasterLooks.FAMILY_OPPO) item(key = "mode") {
-            SmallTitle(text = "模式选择")
+            SmallTitle(text = tr("模式选择"))
             Card(modifier = cardModifier) {
                 RadioButtonPreference(
-                    title = "混合模式",
-                    summary = "把所选色彩按权重混入原厂大师色彩",
+                    title = tr("混合模式"),
+                    summary = tr("把所选色彩按权重混入原厂大师色彩"),
                     selected = blend,
                     onClick = {
                         mode = MasterLooks.MODE_BLEND
@@ -235,8 +236,8 @@ fun MasterLookScreen(padding: PaddingValues, nestedScrollConnection: NestedScrol
                     },
                 )
                 RadioButtonPreference(
-                    title = "替换模式",
-                    summary = "所选色彩完全替换原厂大师色彩",
+                    title = tr("替换模式"),
+                    summary = tr("所选色彩完全替换原厂大师色彩"),
                     selected = !blend,
                     onClick = {
                         mode = MasterLooks.MODE_REPLACE
@@ -246,19 +247,19 @@ fun MasterLookScreen(padding: PaddingValues, nestedScrollConnection: NestedScrol
             }
             AnimatedVisibility(visible = blend) {
                 Column {
-                    SmallTitle(text = "混合权重")
+                    SmallTitle(text = tr("混合权重"))
                     Card(modifier = cardModifier) {
                         SettingPercent(
                             store = store,
                             key = ModuleSettings.MASTER_BLEND_TONE,
-                            title = "影调",
-                            summary = "0% 为原厂影调，100% 完全用所选色彩的影调",
+                            title = tr("影调"),
+                            summary = tr("0% 为原厂影调，100% 完全用所选色彩的影调"),
                         )
                         SettingPercent(
                             store = store,
                             key = ModuleSettings.MASTER_BLEND_COLOUR,
-                            title = "色彩",
-                            summary = "0% 为原厂色彩，100% 完全用所选色彩的色彩",
+                            title = tr("色彩"),
+                            summary = tr("0% 为原厂色彩，100% 完全用所选色彩的色彩"),
                         )
                     }
                 }
@@ -279,13 +280,13 @@ fun MasterLookScreen(padding: PaddingValues, nestedScrollConnection: NestedScrol
                     val stored = store.getInt(ModuleSettings.MASTER_ALIGN)
                     mutableStateOf(if (MasterAlign.available(lookId, stored)) stored else MasterAlign.NONE)
                 }
-                SmallTitle(text = "曝光对齐")
+                SmallTitle(text = tr("曝光对齐"))
                 Card(modifier = cardModifier) {
                     MasterAlign.LABELS.forEachIndexed { index, label ->
                         if (!MasterAlign.available(lookId, index)) return@forEachIndexed
                         RadioButtonPreference(
-                            title = label,
-                            summary = MasterAlign.SUMMARIES[index],
+                            title = tr(label),
+                            summary = tr(MasterAlign.SUMMARIES[index]),
                             selected = align == index,
                             onClick = {
                                 align = index
@@ -298,11 +299,11 @@ fun MasterLookScreen(padding: PaddingValues, nestedScrollConnection: NestedScrol
         }
         item(key = "credits") {
             val uriHandler = LocalUriHandler.current
-            SmallTitle(text = "致谢")
+            SmallTitle(text = tr("致谢"))
             Card(modifier = cardModifier) {
                 BasicComponent(
-                    title = "光子相机 PhotonCamera",
-                    summary = "Lumix、胶片、Canon、Darktable 等色彩引擎基于该开源项目\ngithub.com/bjzhou/PhotonCamera",
+                    title = tr("光子相机 PhotonCamera"),
+                    summary = tr("Lumix、胶片、Canon、Darktable 等色彩引擎基于该开源项目\ngithub.com/bjzhou/PhotonCamera"),
                     endActions = { Icon(imageVector = MiuixIcons.Basic.ArrowRight, contentDescription = null, tint = MiuixTheme.colorScheme.onSurfaceVariantSummary) },
                     onClick = { uriHandler.openUri("https://github.com/bjzhou/PhotonCamera") },
                 )

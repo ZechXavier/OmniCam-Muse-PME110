@@ -1,5 +1,7 @@
 package local.jiege.ui
 
+import local.jiege.settings.Lang.tr
+import local.jiege.settings.Lang.trf
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -48,9 +50,9 @@ internal enum class Health { OK, PENDING, FAILED }
 internal class InjectionState(val checks: List<Check>, val health: Health) {
     val summary: String
         get() = when (health) {
-            Health.OK -> "注入正常"
+            Health.OK -> tr("注入正常")
             Health.PENDING -> checks.first { !it.ok }.detail
-            Health.FAILED -> checks.first { !it.ok }.title + "异常"
+            Health.FAILED -> trf("%s异常", checks.first { !it.ok }.title)
         }
 
     companion object {
@@ -58,32 +60,32 @@ internal class InjectionState(val checks: List<Check>, val health: Health) {
         fun read(context: Context): InjectionState {
             val checks = ArrayList<Check>()
             val lsposed = MasterFilters.visibleToCamera(context)
-            checks += Check("LSPosed", lsposed, if (lsposed) "模块已激活" else "模块未激活，在 LSPosed 中启用并勾选相机、相册、系统框架")
+            checks += Check("LSPosed", lsposed, tr(if (lsposed) "模块已激活" else "模块未激活，在 LSPosed 中启用并勾选相机、相册、系统框架"))
             val mounted = moduleMounted()
-            checks += Check("KSU 模块", mounted, if (mounted) "相机库已挂载" else "相机库未挂载，确认 KSU 模块已启用并重启手机")
+            checks += Check(tr("KSU 模块"), mounted, tr(if (mounted) "相机库已挂载" else "相机库未挂载，确认 KSU 模块已启用并重启手机"))
             val updated = runCatching { context.packageManager.getPackageInfo(context.packageName, 0).lastUpdateTime }.getOrDefault(0L)
             // A process still running hooks from the previous module APK only needs a restart.
             var stale = 0
-            for ((label, report) in listOf("相机" to CameraReport.fetch(context), "相册" to GalleryReport.fetch(context))) {
+            for ((label, report) in listOf(tr("相机") to CameraReport.fetch(context), tr("相册") to GalleryReport.fetch(context))) {
                 when {
                     report == null ->
-                        checks += Check("${label}注入", false, if (lsposed) "${label}未被注入，在 LSPosed 中勾选${label}后点“重启$label”" else "${label}未被注入")
+                        checks += Check(trf("%s注入", label), false, if (lsposed) trf("%1\$s未被注入，在 LSPosed 中勾选%1\$s后点“重启%1\$s”", label) else trf("%s未被注入", label))
                     report.getString(DiagnosticsContract.KEY_MODULE_APK) != context.applicationInfo.sourceDir ||
                         report.getLong(DiagnosticsContract.KEY_START) < updated -> {
                         stale++
-                        checks += Check("${label}注入", false, "${label}仍在使用旧版本，点“重启$label”")
+                        checks += Check(trf("%s注入", label), false, trf("%1\$s仍在使用旧版本，点“重启%1\$s”", label))
                     }
                     !report.getBoolean(DiagnosticsContract.KEY_FILES_MOUNTED, true) ->
-                        checks += Check("${label}注入", false, "${label}里的模块文件被卸载，功能已停用。打开 KernelSU 管理器 → 超级用户 → 右上角菜单勾选“显示系统应用” → $label → 选“自定义” → 关闭“卸载模块”，再点“重启$label”。常见原因：10007 去广告等模块开启了 Zygisk Next 排除列表")
+                        checks += Check(trf("%s注入", label), false, trf("%1\$s里的模块文件被卸载，功能已停用。打开 KernelSU 管理器 → 超级用户 → 右上角菜单勾选“显示系统应用” → %1\$s → 选“自定义” → 关闭“卸载模块”，再点“重启%1\$s”。常见原因：10007 去广告等模块开启了 Zygisk Next 排除列表", label))
                     else -> {
                         val missing = report.getInt(DiagnosticsContract.KEY_SYMBOLS_MISSING)
                         val errors = report.getInt(DiagnosticsContract.KEY_ERRORS)
                         val hookFailures = report.getInt(DiagnosticsContract.KEY_HOOK_FAILURES)
                         checks += when {
-                            missing > 0 -> Check("${label}注入", false, "$missing 个符号未匹配，${label}版本可能不受支持")
-                            hookFailures > 0 -> Check("${label}注入", false, "$hookFailures 个功能未注入：" + (report.getString(DiagnosticsContract.KEY_HOOK_FAILURE_LIST) ?: ""))
-                            errors > 0 -> Check("${label}注入", false, "$errors 条错误，请导出日志发给作者")
-                            else -> Check("${label}注入", true, "已注入，" + report.getInt(DiagnosticsContract.KEY_SYMBOLS_RESOLVED) + " 个符号")
+                            missing > 0 -> Check(trf("%s注入", label), false, trf("%1\$d 个符号未匹配，%2\$s版本可能不受支持", missing, label))
+                            hookFailures > 0 -> Check(trf("%s注入", label), false, trf("%1\$d 个功能未注入：%2\$s", hookFailures, report.getString(DiagnosticsContract.KEY_HOOK_FAILURE_LIST) ?: ""))
+                            errors > 0 -> Check(trf("%s注入", label), false, trf("%d 条错误，请导出日志发给作者", errors))
+                            else -> Check(trf("%s注入", label), true, trf("已注入，%d 个符号", report.getInt(DiagnosticsContract.KEY_SYMBOLS_RESOLVED)))
                         }
                     }
                 }
@@ -122,9 +124,9 @@ internal object AppRestart {
         if (rootCommand("am force-stop $packageName") == null) {
             context.startActivity(Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName"))
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-            return "没有 Root 授权，请在应用信息页点“强行停止”后重开$label；或在 KernelSU 中给本应用授权 Root"
+            return trf("没有 Root 授权，请在应用信息页点“强行停止”后重开%s；或在 KernelSU 中给本应用授权 Root", label)
         }
-        val launch = context.packageManager.getLaunchIntentForPackage(packageName) ?: return "${label}已结束，找不到${label}入口"
+        val launch = context.packageManager.getLaunchIntentForPackage(packageName) ?: return trf("%1\$s已结束，找不到%1\$s入口", label)
         Thread.sleep(300)
         context.startActivity(launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         return null
@@ -179,7 +181,7 @@ internal fun rootCommand(command: String, timeoutSeconds: Long = 8): String? = t
 
 /** The exported log: a zip with the state, the camera state and log lines, settings and, with root, system logs. */
 internal object LogExport {
-    fun fileName(): String = "OmniCam-Muse-日志-" + SimpleDateFormat("yyyyMMdd-HHmmss", Locale.ROOT).format(Date()) + ".zip"
+    fun fileName(): String = tr("OmniCam-Muse-日志-") + SimpleDateFormat("yyyyMMdd-HHmmss", Locale.ROOT).format(Date()) + ".zip"
 
     /** Writes the zip; blocks for up to ~20 s when root logs are collected. */
     fun write(context: Context, output: OutputStream) {
@@ -189,43 +191,43 @@ internal object LogExport {
                 zip.write(text.toByteArray())
                 zip.closeEntry()
             }
-            put("概要.txt", summary(context))
+            put(tr("概要.txt"), summary(context))
             val report = CameraReport.fetch(context)
-            put("相机.txt", if (report == null) "相机未被注入或无法连接\n" else
+            put(tr("相机.txt"), if (report == null) tr("相机未被注入或无法连接") + "\n" else
                 report.keySet().filter { it != DiagnosticsContract.KEY_LOG && it != DiagnosticsContract.KEY_MASTER_STOCK }.sorted().joinToString("\n") { "$it = ${report.get(it)}" } +
                     "\n\n" + report.getString(DiagnosticsContract.KEY_LOG).orEmpty() + "\n")
-            put("设置.txt", settings(context))
-            runCatching { MasterFilters.store(context).configText() }.getOrNull()?.let { put("大师滤镜配置.txt", it) }
-            put("应用日志.txt", ownLogcat())
+            put(tr("设置.txt"), settings(context))
+            runCatching { MasterFilters.store(context).configText() }.getOrNull()?.let { put(tr("大师滤镜配置.txt"), it) }
+            put(tr("应用日志.txt"), ownLogcat())
             val lspd = rootCommand("for f in \$(ls -t /data/adb/lspd/log/*.log 2>/dev/null | head -4); do echo \"== \$f\"; tail -n 3000 \"\$f\"; done", 15)
             if (lspd != null) put("LSPosed.txt", lspd)
             val logcat = rootCommand("logcat -d -b main,system,crash -t 20000", 15)
             if (logcat != null) put("logcat.txt", logcat)
-            LogCapture.read(context)?.let { put("logcat-记录.txt", it) }
+            LogCapture.read(context)?.let { put(tr("logcat-记录.txt"), it) }
         }
     }
 
     private fun summary(context: Context): String = buildString {
         val state = InjectionState.read(context)
-        appendLine("导出时间  " + SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.ROOT).format(Date()))
-        appendLine("模块版本  " + version(context, context.packageName))
-        appendLine("相机版本  " + version(context, MasterFilterContract.CAMERA_PACKAGE))
-        appendLine("相册版本  " + version(context, "com.coloros.gallery3d"))
-        appendLine("设备      ${Build.MANUFACTURER} ${Build.MODEL} (${Build.DEVICE})")
-        appendLine("系统      Android ${Build.VERSION.RELEASE} (SDK ${Build.VERSION.SDK_INT})")
-        appendLine("构建      ${Build.DISPLAY}")
-        appendLine("指纹      ${Build.FINGERPRINT}")
-        appendLine("Root 日志 " + if (rootCommand("id") != null) "已收集" else "无 Root 授权，未收集")
+        appendLine(tr("导出时间") + "  " + SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.ROOT).format(Date()))
+        appendLine(tr("模块版本") + "  " + version(context, context.packageName))
+        appendLine(tr("相机版本") + "  " + version(context, MasterFilterContract.CAMERA_PACKAGE))
+        appendLine(tr("相册版本") + "  " + version(context, "com.coloros.gallery3d"))
+        appendLine(tr("设备") + "  ${Build.MANUFACTURER} ${Build.MODEL} (${Build.DEVICE})")
+        appendLine(tr("系统") + "  Android ${Build.VERSION.RELEASE} (SDK ${Build.VERSION.SDK_INT})")
+        appendLine(tr("构建") + "  ${Build.DISPLAY}")
+        appendLine(tr("指纹") + "  ${Build.FINGERPRINT}")
+        appendLine(tr("Root 日志") + " " + tr(if (rootCommand("id") != null) "已收集" else "无 Root 授权，未收集"))
         appendLine()
-        appendLine("注入状态  " + state.summary)
-        for (check in state.checks) appendLine((if (check.ok) "  [正常] " else "  [异常] ") + check.title + "：" + check.detail)
+        appendLine(tr("注入状态") + "  " + state.summary)
+        for (check in state.checks) appendLine("  [" + tr(if (check.ok) "正常" else "异常") + "] " + check.title + tr("：") + check.detail)
     }
 
     private fun version(context: Context, packageName: String): String = try {
         val info = context.packageManager.getPackageInfo(packageName, 0)
         "${info.versionName} (${info.longVersionCode})"
     } catch (_: Exception) {
-        "未安装"
+        tr("未安装")
     }
 
     /** All module settings; the licence itself stays out. */

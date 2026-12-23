@@ -1,5 +1,7 @@
 package local.jiege.ui
 
+import local.jiege.settings.Lang.tr
+import local.jiege.settings.Lang.trf
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -38,23 +40,23 @@ private val XPAN_CLEAN = listOf(
 
 internal fun LazyListScope.softLightItems(store: SettingsStore, cardModifier: Modifier, onOpen: () -> Unit, onOpenXpanClean: () -> Unit) {
     item(key = "experimental") {
-        val replaced = LEVELS.filter { store.get(it.first) }.joinToString("，") { "${it.second}挡为${it.third}" }
-        SmallTitle(text = "实验性功能")
+        val replaced = LEVELS.filter { store.get(it.first) }.joinToString(tr("，")) { trf("%s挡为%s", tr(it.second), tr(it.third)) }
+        SmallTitle(text = tr("实验性功能"))
         Card(modifier = cardModifier) {
             BasicComponent(
-                title = "大师物理柔光",
-                summary = replaced.ifEmpty { "未启用" },
+                title = tr("大师物理柔光"),
+                summary = replaced.ifEmpty { tr("未启用") },
                 endActions = { Icon(imageVector = MiuixIcons.Basic.ArrowRight, contentDescription = null, tint = MiuixTheme.colorScheme.onSurfaceVariantSummary) },
                 onClick = onOpen,
             )
-            SettingSwitch(store = store, key = ModuleSettings.MASTER_PORTRA_PHYSICAL, title = "和光物理胶片",
-                summary = "按柯达实测锐度模拟 Portra 400 的散射、光晕和边缘，仅成片")
-            SettingSwitch(store = store, key = ModuleSettings.XPAN_DEVELOPING_LIVE, title = "XPAN显影水印",
-                summary = "XPAN 照片存为实况，播放负片显影")
-            val cleaned = XPAN_CLEAN.filter { store.get(it.first) }.joinToString("，") { it.second.removePrefix("关闭") }
+            SettingSwitch(store = store, key = ModuleSettings.MASTER_PORTRA_PHYSICAL, title = tr("和光物理胶片"),
+                summary = tr("按柯达实测锐度模拟 Portra 400 的散射、光晕和边缘，仅成片"))
+            SettingSwitch(store = store, key = ModuleSettings.XPAN_DEVELOPING_LIVE, title = tr("XPAN显影水印"),
+                summary = tr("XPAN 照片存为实况，播放负片显影"))
+            val cleaned = XPAN_CLEAN.filter { store.get(it.first) }.joinToString(tr("，")) { tr(it.second).removePrefix(tr("关闭")) }
             BasicComponent(
-                title = "XPan 取景净化",
-                summary = if (cleaned.isEmpty()) "未启用" else "已关闭$cleaned",
+                title = tr("XPan 取景净化"),
+                summary = if (cleaned.isEmpty()) tr("未启用") else trf("已关闭%s", cleaned),
                 endActions = { Icon(imageVector = MiuixIcons.Basic.ArrowRight, contentDescription = null, tint = MiuixTheme.colorScheme.onSurfaceVariantSummary) },
                 onClick = onOpenXpanClean,
             )
@@ -73,7 +75,7 @@ internal fun SoftLightScreen(padding: PaddingValues, nestedScroll: NestedScrollC
         item(key = "levels") {
             Card(modifier = cardModifier) {
                 for ((key, level, filter) in LEVELS) {
-                    SettingSwitch(store = store, key = key, title = "${level}挡换成${filter}模拟")
+                    SettingSwitch(store = store, key = key, title = trf("%s挡换成%s模拟", tr(level), tr(filter)))
                 }
             }
         }
@@ -82,8 +84,8 @@ internal fun SoftLightScreen(padding: PaddingValues, nestedScroll: NestedScrollC
                 SettingSwitch(
                     store = store,
                     key = ModuleSettings.SOFT_LIGHT_NO_LOCAL_CONTRAST,
-                    title = "关闭对比度增强",
-                    summary = if (isMtk) "此设备不支持：天玑平台没有该融合接口" else "获得更贴近物理的效果，但丢失部分通透度",
+                    title = tr("关闭对比度增强"),
+                    summary = if (isMtk) tr("此设备不支持：天玑平台没有该融合接口") else tr("获得更贴近物理的效果，但丢失部分通透度"),
                     enabled = !isMtk,
                 )
             }
@@ -102,7 +104,7 @@ internal fun XpanCleanScreen(padding: PaddingValues, nestedScroll: NestedScrollC
         item(key = "parts") {
             Card(modifier = cardModifier) {
                 for ((key, title) in XPAN_CLEAN) {
-                    SettingSwitch(store = store, key = key, title = title)
+                    SettingSwitch(store = store, key = key, title = tr(title))
                 }
             }
         }

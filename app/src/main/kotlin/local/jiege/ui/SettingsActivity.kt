@@ -1,5 +1,7 @@
 package local.jiege.ui
 
+import local.jiege.settings.Lang.tr
+import android.app.Activity
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
@@ -18,10 +20,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.unit.dp
+import local.jiege.settings.Lang
 import local.jiege.settings.MasterLooks
 import local.jiege.settings.ModuleSettings
 import top.yukonga.miuix.kmp.basic.BasicComponent
@@ -50,6 +54,7 @@ class SettingsActivity : ComponentActivity() {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         val store = SettingsStore(this)
+        Lang.apply(store.getInt(ModuleSettings.LANGUAGE))
         setContent {
             MiuixTheme(colors = if (isSystemInDarkTheme()) darkColorScheme() else lightColorScheme()) {
                 SettingsScreen(store)
@@ -94,7 +99,7 @@ internal fun SettingPercent(
     var value by remember { mutableStateOf(store.getInt(key)) }
     BasicComponent(
         title = title,
-        summary = if (summary == null) "$value%" else "$value%，$summary",
+        summary = if (summary == null) "$value%" else "$value%" + tr("，") + summary,
         bottomAction = {
             Slider(
                 value = value / 100f,
@@ -114,7 +119,7 @@ internal fun SettingNumber(store: SettingsStore, param: MasterLooks.Param, revis
     val shown = if (param.scale == 1) "$value${param.unit}"
     else String.format(java.util.Locale.ROOT, "%.2f", value / param.scale.toFloat()) + param.unit
     BasicComponent(
-        title = param.title,
+        title = tr(param.title),
         summary = shown,
         bottomAction = {
             Slider(
@@ -147,8 +152,8 @@ private val PAGE_TITLES = mapOf(PAGE_PRESETS to "预设管理", PAGE_KEY_MODE to
 private fun SettingsScreen(store: SettingsStore) {
     val scrollBehavior = MiuixScrollBehavior()
     val cardModifier = Modifier.padding(horizontal = 12.dp).padding(bottom = 12.dp)
-    var tab by remember { mutableStateOf(TAB_HOME) }
-    var page by remember { mutableStateOf(PAGE_NONE) }
+    var tab by rememberSaveable { mutableStateOf(TAB_HOME) }
+    var page by rememberSaveable { mutableStateOf(PAGE_NONE) }
     fun select(index: Int) {
         tab = index
         page = PAGE_NONE
@@ -159,11 +164,11 @@ private fun SettingsScreen(store: SettingsStore) {
     Scaffold(
         topBar = {
             TopAppBar(
-                title = PAGE_TITLES[page] ?: TAB_TITLES[tab],
+                title = tr(PAGE_TITLES[page] ?: TAB_TITLES[tab]),
                 navigationIcon = {
                     if (onSubPage) {
                         IconButton(onClick = { page = PAGE_NONE }) {
-                            Icon(imageVector = BackIcon, contentDescription = "返回", tint = MiuixTheme.colorScheme.onSurface)
+                            Icon(imageVector = BackIcon, contentDescription = tr("返回"), tint = MiuixTheme.colorScheme.onSurface)
                         }
                     }
                 },
@@ -172,11 +177,11 @@ private fun SettingsScreen(store: SettingsStore) {
         },
         bottomBar = {
             NavigationBar {
-                NavigationBarItem(selected = tab == TAB_HOME, onClick = { select(TAB_HOME) }, icon = HomeIcon, label = "主页")
-                NavigationBarItem(selected = tab == TAB_SHOOT, onClick = { select(TAB_SHOOT) }, icon = CameraIcon, label = "拍摄")
-                NavigationBarItem(selected = tab == TAB_MASTER_COLOUR, onClick = { select(TAB_MASTER_COLOUR) }, icon = MasterColorIcon, label = "大师色彩")
-                NavigationBarItem(selected = tab == TAB_MASTER_FILTER, onClick = { select(TAB_MASTER_FILTER) }, icon = MiuixIcons.Basic.ArrowUpDown, label = "大师滤镜")
-                NavigationBarItem(selected = tab == TAB_MISC, onClick = { select(TAB_MISC) }, icon = MiuixIcons.Basic.Sidebar, label = "杂项")
+                NavigationBarItem(selected = tab == TAB_HOME, onClick = { select(TAB_HOME) }, icon = HomeIcon, label = tr("主页"))
+                NavigationBarItem(selected = tab == TAB_SHOOT, onClick = { select(TAB_SHOOT) }, icon = CameraIcon, label = tr("拍摄"))
+                NavigationBarItem(selected = tab == TAB_MASTER_COLOUR, onClick = { select(TAB_MASTER_COLOUR) }, icon = MasterColorIcon, label = tr("大师色彩"))
+                NavigationBarItem(selected = tab == TAB_MASTER_FILTER, onClick = { select(TAB_MASTER_FILTER) }, icon = MiuixIcons.Basic.ArrowUpDown, label = tr("大师滤镜"))
+                NavigationBarItem(selected = tab == TAB_MISC, onClick = { select(TAB_MISC) }, icon = MiuixIcons.Basic.Sidebar, label = tr("杂项"))
             }
         },
     ) { padding ->
@@ -208,9 +213,9 @@ private fun LazyListScope.shootItems(store: SettingsStore, cardModifier: Modifie
     item(key = "filter_panel") {
         // Index = ModuleSettings.FILTER_PANEL_NONE / _SWIPE_UP / _LONG_PRESS.
         var trigger by remember { mutableStateOf(store.getInt(ModuleSettings.FILTER_PANEL_TRIGGER)) }
-        SmallTitle(text = "滤镜")
+        SmallTitle(text = tr("滤镜"))
         Card(modifier = cardModifier) {
-            WindowDropdownPreference(listOf("无", "上滑", "长按"), trigger, "拉起快速切换滤镜面板") {
+            WindowDropdownPreference(listOf(tr("无"), tr("上滑"), tr("长按")), trigger, tr("拉起快速切换滤镜面板")) {
                 trigger = it
                 store.setInt(ModuleSettings.FILTER_PANEL_TRIGGER, it)
             }
@@ -220,19 +225,19 @@ private fun LazyListScope.shootItems(store: SettingsStore, cardModifier: Modifie
         PhotoSection(store, cardModifier)
     }
     item(key = "highpixel") {
-        SmallTitle(text = "哈苏超清")
+        SmallTitle(text = tr("哈苏超清"))
         Card(modifier = cardModifier) {
             SettingSwitch(
                 store = store,
                 key = ModuleSettings.HIGH_PIXEL_EFFECTS,
-                title = "哈苏超清滤镜与调色盘",
-                summary = "使用拍照模式的滤镜、调色盘和柔光，入口在取景框角落",
+                title = tr("哈苏超清滤镜与调色盘"),
+                summary = tr("使用拍照模式的滤镜、调色盘和柔光，入口在取景框角落"),
             )
             SettingSwitch(
                 store = store,
                 key = ModuleSettings.HIGH_PIXEL_200M_NO_FACE,
-                title = "哈苏超清200MP解除人脸识别门禁",
-                summary = "画面里没有大人脸也走真 200M 读出。仍需 1.0×、光线充足、非 HDR",
+                title = tr("哈苏超清200MP解除人脸识别门禁"),
+                summary = tr("画面里没有大人脸也走真 200M 读出。仍需 1.0×、光线充足、非 HDR"),
             )
         }
     }
@@ -242,25 +247,25 @@ private fun LazyListScope.shootItems(store: SettingsStore, cardModifier: Modifie
             SettingSwitch(
                 store = store,
                 key = ModuleSettings.POP_SDR_STYLE,
-                title = "POP 使用 SDR 风格",
-                summary = "成片为 SDR，偏亮，是 CCD 风味。关闭则为 Ultra HDR",
+                title = tr("POP 使用 SDR 风格"),
+                summary = tr("成片为 SDR，偏亮，是 CCD 风味。关闭则为 Ultra HDR"),
             )
             SettingSwitch(
                 store = store,
                 key = ModuleSettings.POP_HIGH_PIXEL,
-                title = "POP 高像素",
-                summary = "光线充足时输出中像素，画面中有人脸时保持原尺寸",
+                title = tr("POP 高像素"),
+                summary = tr("光线充足时输出中像素，画面中有人脸时保持原尺寸"),
             )
         }
     }
     item(key = "video") {
-        SmallTitle(text = "视频")
+        SmallTitle(text = tr("视频"))
         Card(modifier = cardModifier) {
             SettingSwitch(
                 store = store,
                 key = ModuleSettings.VIDEO_FILTER_HIGH_SPEC,
-                title = "4K / 60fps 视频滤镜",
-                summary = "普通视频在 4K、60fps 下保留滤镜，不回退到 1080p30",
+                title = tr("4K / 60fps 视频滤镜"),
+                summary = tr("普通视频在 4K、60fps 下保留滤镜，不回退到 1080p30"),
             )
         }
     }
@@ -269,49 +274,63 @@ private fun LazyListScope.shootItems(store: SettingsStore, cardModifier: Modifie
 
 /** The 杂项 tab: shutter sound, per-mode memory, quick launch key and the watermark items. */
 private fun LazyListScope.miscItems(store: SettingsStore, cardModifier: Modifier, onOpenPresets: () -> Unit, onOpenKeyModes: () -> Unit) {
+    item(key = "language") {
+        val activity = LocalContext.current as Activity
+        // Index = Lang.SYSTEM / CHINESE / ENGLISH.
+        val choice = store.getInt(ModuleSettings.LANGUAGE)
+        SmallTitle(text = "语言 / Language")
+        Card(modifier = cardModifier) {
+            WindowDropdownPreference(listOf(tr("跟随系统"), "中文", "English"), choice, "语言 / Language") {
+                if (it != choice) {
+                    store.setInt(ModuleSettings.LANGUAGE, it)
+                    activity.recreate()
+                }
+            }
+        }
+    }
     item(key = "shutter") {
         var always by remember { mutableStateOf(store.get(ModuleSettings.SHUTTER_ALWAYS)) }
         var customVolume by remember { mutableStateOf(store.get(ModuleSettings.SHUTTER_VOLUME_CUSTOM)) }
-        SmallTitle(text = "快门声")
+        SmallTitle(text = tr("快门声"))
         Card(modifier = cardModifier) {
             SettingSwitch(
                 store = store,
                 key = ModuleSettings.SHUTTER_ALWAYS,
-                title = "静音和震动时播放快门声",
-                summary = "需在 LSPosed 中对“系统框架”启用本模块",
+                title = tr("静音和震动时播放快门声"),
+                summary = tr("需在 LSPosed 中对“系统框架”启用本模块"),
                 onChange = { always = it },
             )
             AnimatedVisibility(visible = always) {
                 Column {
-                    SettingSwitch(store = store, key = ModuleSettings.SHUTTER_IN_SILENT, title = "静音模式下播放")
-                    SettingSwitch(store = store, key = ModuleSettings.SHUTTER_IN_VIBRATE, title = "震动模式下播放")
+                    SettingSwitch(store = store, key = ModuleSettings.SHUTTER_IN_SILENT, title = tr("静音模式下播放"))
+                    SettingSwitch(store = store, key = ModuleSettings.SHUTTER_IN_VIBRATE, title = tr("震动模式下播放"))
                 }
             }
             SettingSwitch(
                 store = store,
                 key = ModuleSettings.SHUTTER_VOLUME_CUSTOM,
-                title = "快门声独立音量",
+                title = tr("快门声独立音量"),
                 onChange = { customVolume = it },
             )
             AnimatedVisibility(visible = customVolume) {
-                SettingPercent(store = store, key = ModuleSettings.SHUTTER_VOLUME, title = "快门声音量")
+                SettingPercent(store = store, key = ModuleSettings.SHUTTER_VOLUME, title = tr("快门声音量"))
             }
         }
     }
     item(key = "modestate") {
-        SmallTitle(text = "按模式记忆")
+        SmallTitle(text = tr("按模式记忆"))
         Card(modifier = cardModifier) {
             SettingSwitch(
                 store = store,
                 key = ModuleSettings.FLASH_PER_MODE,
-                title = "闪光灯按模式独立",
-                summary = "每个模式记住自己的闪光灯设置",
+                title = tr("闪光灯按模式独立"),
+                summary = tr("每个模式记住自己的闪光灯设置"),
             )
             SettingSwitch(
                 store = store,
                 key = ModuleSettings.LIVE_PHOTO_PER_MODE,
-                title = "实况按模式独立",
-                summary = "每个模式记住自己的实况开关",
+                title = tr("实况按模式独立"),
+                summary = tr("每个模式记住自己的实况开关"),
             )
         }
     }

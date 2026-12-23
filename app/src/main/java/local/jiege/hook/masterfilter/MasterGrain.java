@@ -1,5 +1,6 @@
 package local.jiege.hook.masterfilter;
 
+import local.jiege.settings.Lang;
 import android.content.Context;
 import android.graphics.Color;
 import android.os.Handler;
@@ -416,7 +417,7 @@ final class MasterGrain {
     private static void show(Symbols symbols, Object view) throws Throwable {
         TextView name = (TextView) symbols.get("EffectItemView.name", view);
         Context context = name.getContext();
-        name.setText("颗粒");
+        name.setText(Lang.tr("颗粒"));
         ImageView icon = (ImageView) symbols.get("EffectItemView.icon", view);
         icon.setImageResource(id(context, "drawable", "gr_mode_effect_particle_amount_icon"));
         TextView value = (TextView) symbols.get("EffectValueView.value", view);
@@ -491,8 +492,8 @@ final class MasterGrain {
             size = bar(context);
             leftBar = strength;
             rightBar = size;
-            strengthTitle = title(context, "强度");
-            sizeTitle = title(context, "大小");
+            strengthTitle = title(context, Lang.tr("强度"));
+            sizeTitle = title(context, Lang.tr("大小"));
             listen(strength, AMOUNT_KEY, strengthTitle, size, sizeTitle, -1);
             listen(size, SIZE_KEY, sizeTitle, strength, strengthTitle, 1);
             for (View view : new View[] {strength, size, strengthTitle, sizeTitle}) {

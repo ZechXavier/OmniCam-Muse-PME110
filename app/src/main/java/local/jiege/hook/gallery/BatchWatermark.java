@@ -1,5 +1,6 @@
 package local.jiege.hook.gallery;
 
+import local.jiege.settings.Lang;
 import android.app.Activity;
 import android.content.Context;
 import android.content.ContextWrapper;
@@ -53,7 +54,9 @@ public final class BatchWatermark {
     private static final java.util.Set<Activity> OPENED = java.util.Collections.newSetFromMap(new java.util.WeakHashMap<>());
     /** Title id of the menu item; Resources.getText answers it with TITLE. */
     private static final int TITLE_ID = 0x7f3f0b01;
-    private static final String TITLE = "批量编辑水印";
+    private static String title() {
+        return Lang.tr("批量编辑水印");
+    }
     private static final long SAVE_TIMEOUT_MS = 20000;
     /** The off item (无) in the watermark series row. */
     private static final String NONE = "picture3d_editor_id_watermark_master_none";
@@ -87,7 +90,7 @@ public final class BatchWatermark {
     private static void hookTitle() {
         XposedHelpers.findAndHookMethod(Resources.class, "getText", int.class, new XC_MethodHook() {
             @Override protected void beforeHookedMethod(MethodHookParam param) {
-                if ((Integer) param.args[0] == TITLE_ID) param.setResult(TITLE);
+                if ((Integer) param.args[0] == TITLE_ID) param.setResult(title());
             }
         });
     }
@@ -173,13 +176,13 @@ public final class BatchWatermark {
     private static void choose(Activity activity, Object click) {
         if (activity == null) return;
         if (running) {
-            Toast.makeText(activity, "上一批水印还在处理", Toast.LENGTH_SHORT).show();
+            Toast.makeText(activity, Lang.tr("上一批水印还在处理"), Toast.LENGTH_SHORT).show();
             return;
         }
         Object selection = selection(click);
         List<Uri> uris = selection == null ? new ArrayList<>() : imageUris(activity, XposedHelpers.callMethod(selection, "getSelectedItems"));
         if (uris.isEmpty()) {
-            Toast.makeText(activity, "没有可编辑水印的照片", Toast.LENGTH_SHORT).show();
+            Toast.makeText(activity, Lang.tr("没有可编辑水印的照片"), Toast.LENGTH_SHORT).show();
             return;
         }
         XposedHelpers.callMethod(selection, "exitSelectionMode");
@@ -313,7 +316,7 @@ public final class BatchWatermark {
             Log.e(TAG, "editor did not open on the hidden display", error);
             running = false;
             releaseDisplay();
-            post(from, notification(from).setContentText("批量编辑水印中断：" + saved + " / " + queue.size() + " 张已完成").setAutoCancel(true));
+            post(from, notification(from).setContentText(Lang.trf("批量编辑水印中断：%1$d / %2$d 张已完成", saved, queue.size())).setAutoCancel(true));
         }
     }
 
@@ -388,7 +391,7 @@ public final class BatchWatermark {
                 .setProgressTrackerIcon(android.graphics.drawable.Icon.createWithBitmap(none))
                 .setProgressSegments(segments(done))
                 .setProgress(done))
-            .setContentText("已完成 " + done + " 张，共 " + queue.size() + " 张")
+            .setContentText(Lang.trf("已完成 %1$d 张，共 %2$d 张", done, queue.size()))
             .setShortCriticalText(done + "/" + queue.size())
             .setRequestPromotedOngoing(true)
             .setOngoing(true));
@@ -405,18 +408,18 @@ public final class BatchWatermark {
     private static void notifyDone(Context context) {
         int skipped = queue.size() - saved;
         post(context, notification(context)
-            .setContentText(skipped == 0 ? "已完成 " + saved + " 张" : "已完成 " + saved + " 张，" + skipped + " 张未能保存")
+            .setContentText(skipped == 0 ? Lang.trf("已完成 %d 张", saved) : Lang.trf("已完成 %1$d 张，%2$d 张未能保存", saved, skipped))
             .setAutoCancel(true));
     }
 
     private static android.app.Notification.Builder notification(Context context) {
         android.app.NotificationManager manager = context.getSystemService(android.app.NotificationManager.class);
         if (manager.getNotificationChannel(CHANNEL) == null) {
-            manager.createNotificationChannel(new android.app.NotificationChannel(CHANNEL, TITLE, android.app.NotificationManager.IMPORTANCE_LOW));
+            manager.createNotificationChannel(new android.app.NotificationChannel(CHANNEL, title(), android.app.NotificationManager.IMPORTANCE_LOW));
         }
         return new android.app.Notification.Builder(context, CHANNEL)
             .setSmallIcon(context.getApplicationInfo().icon)
-            .setContentTitle(TITLE)
+            .setContentTitle(title())
             .setColor(GALLERY_BLUE)
             .setOnlyAlertOnce(true);
     }

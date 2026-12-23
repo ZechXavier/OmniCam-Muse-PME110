@@ -1,5 +1,7 @@
 package local.jiege.ui
 
+import local.jiege.settings.Lang.tr
+import local.jiege.settings.Lang.trf
 import android.os.Build
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -67,7 +69,7 @@ internal fun LazyListScope.homeItems(cardModifier: Modifier, onOpenLog: () -> Un
     item(key = "status") {
         val version = rememberVersionName(LocalContext.current.packageName)
         val state = rememberInjectionState()
-        StatusCard(version = version, status = state.value?.summary ?: "正在检查", health = state.value?.health,
+        StatusCard(version = version, status = state.value?.summary ?: tr("正在检查"), health = state.value?.health,
             modifier = Modifier.padding(horizontal = 12.dp).padding(top = 12.dp, bottom = 12.dp))
     }
     item(key = "injection") {
@@ -76,17 +78,17 @@ internal fun LazyListScope.homeItems(cardModifier: Modifier, onOpenLog: () -> Un
     item(key = "log") {
         Card(modifier = cardModifier) {
             BasicComponent(
-                title = "日志",
-                summary = "记录与导出，反馈问题时附上",
+                title = tr("日志"),
+                summary = tr("记录与导出，反馈问题时附上"),
                 endActions = { Icon(imageVector = MiuixIcons.Basic.ArrowRight, contentDescription = null, tint = MiuixTheme.colorScheme.onSurfaceVariantSummary) },
                 onClick = onOpenLog,
             )
         }
     }
     item(key = "verification") {
-        SmallTitle(text = "校验")
+        SmallTitle(text = tr("校验"))
         Card(modifier = cardModifier) {
-            BasicComponent(title = "验证完成", summary = "开发模式 · 全部功能可用")
+            BasicComponent(title = tr("验证完成"), summary = tr("开发模式 · 全部功能可用"))
         }
     }
     item(key = "info") {
@@ -94,9 +96,9 @@ internal fun LazyListScope.homeItems(cardModifier: Modifier, onOpenLog: () -> Un
         val cameraVersion = rememberVersionName(CAMERA_PACKAGE)
         Card(modifier = cardModifier) {
             Column(modifier = Modifier.padding(horizontal = 16.dp).padding(top = 16.dp, bottom = 4.dp)) {
-                InfoRow(icon = InfoModuleIcon, title = "模块版本", content = moduleVersion)
-                InfoRow(icon = CameraIcon, title = "相机版本", content = cameraVersion)
-                InfoRow(icon = PhoneIcon, title = "设备", content = "${Build.MANUFACTURER} ${Build.MODEL}")
+                InfoRow(icon = InfoModuleIcon, title = tr("模块版本"), content = moduleVersion)
+                InfoRow(icon = CameraIcon, title = tr("相机版本"), content = cameraVersion)
+                InfoRow(icon = PhoneIcon, title = tr("设备"), content = "${Build.MANUFACTURER} ${Build.MODEL}")
             }
         }
     }
@@ -107,9 +109,9 @@ private fun rememberVersionName(packageName: String): String {
     val context = LocalContext.current
     return remember(packageName) {
         try {
-            context.packageManager.getPackageInfo(packageName, 0).versionName ?: "未知"
+            context.packageManager.getPackageInfo(packageName, 0).versionName ?: tr("未知")
         } catch (_: Exception) {
-            "未安装"
+            tr("未安装")
         }
     }
 }
@@ -176,10 +178,10 @@ private fun InjectionCard(state: InjectionHolder, cardModifier: Modifier) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var busy by remember { mutableStateOf(false) }
-    SmallTitle(text = "注入状态")
+    SmallTitle(text = tr("注入状态"))
     Card(modifier = cardModifier) {
         val checks = state.value?.checks.orEmpty()
-        if (checks.isEmpty()) BasicComponent(title = "正在检查")
+        if (checks.isEmpty()) BasicComponent(title = tr("正在检查"))
         for (check in checks) {
             BasicComponent(
                 title = check.title,
@@ -187,7 +189,7 @@ private fun InjectionCard(state: InjectionHolder, cardModifier: Modifier) {
                 summaryColor = if (check.ok) BasicComponentDefaults.summaryColor() else BasicComponentDefaults.summaryColor(color = Color(0xFFE5483F)),
                 endActions = {
                 Text(
-                    text = if (check.ok) "正常" else "异常",
+                    text = if (check.ok) tr("正常") else tr("异常"),
                     color = if (check.ok) MiuixTheme.colorScheme.onSurfaceVariantSummary else Color(0xFFE5483F),
                     fontSize = MiuixTheme.textStyles.body2.fontSize,
                 )
@@ -197,9 +199,9 @@ private fun InjectionCard(state: InjectionHolder, cardModifier: Modifier) {
             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(top = 4.dp, bottom = 16.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            for ((label, packageName) in listOf("相机" to MasterFilterContract.CAMERA_PACKAGE, "相册" to DiagnosticsContract.GALLERY_PACKAGE)) {
+            for ((label, packageName) in listOf(tr("相机") to MasterFilterContract.CAMERA_PACKAGE, tr("相册") to DiagnosticsContract.GALLERY_PACKAGE)) {
                 TextButton(
-                    text = "重启$label",
+                    text = trf("重启%s", label),
                     enabled = !busy,
                     onClick = {
                         busy = true
@@ -239,7 +241,7 @@ internal fun LogScreen(padding: PaddingValues, nestedScroll: NestedScrollConnect
                 }
             }
             busy = false
-            Toast.makeText(context, if (result.isSuccess) "日志已导出" else "导出失败：" + result.exceptionOrNull()?.message, Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, if (result.isSuccess) tr("日志已导出") else trf("导出失败：%s", result.exceptionOrNull()?.message), Toast.LENGTH_SHORT).show()
         }
     }
     LazyColumn(
@@ -247,21 +249,21 @@ internal fun LogScreen(padding: PaddingValues, nestedScroll: NestedScrollConnect
         contentPadding = PaddingValues(top = padding.calculateTopPadding() + 12.dp, bottom = padding.calculateBottomPadding()),
     ) {
         item(key = "capture_dumps") {
-            SmallTitle(text = "成片转储")
+            SmallTitle(text = tr("成片转储"))
             Card(modifier = cardModifier) {
-                SettingSwitch(store = store, key = ModuleSettings.DUMP_RAW, title = "RAW 转储",
-                    summary = "HybridRaw 输入的逐帧 RAW，保留原始打包格式")
-                SettingSwitch(store = store, key = ModuleSettings.DUMP_CCM, title = "ccmVec 转储",
-                    summary = "原厂白平衡与 CCM 之后、gamma 之前的线性 RGB")
-                SettingSwitch(store = store, key = ModuleSettings.DUMP_HDRT, title = "HDRTransform 转储",
-                    summary = "大师主图和快图的 HDR 输入、SDR 输出")
+                SettingSwitch(store = store, key = ModuleSettings.DUMP_RAW, title = tr("RAW 转储"),
+                    summary = tr("HybridRaw 输入的逐帧 RAW，保留原始打包格式"))
+                SettingSwitch(store = store, key = ModuleSettings.DUMP_CCM, title = tr("ccmVec 转储"),
+                    summary = tr("原厂白平衡与 CCM 之后、gamma 之前的线性 RGB"))
+                SettingSwitch(store = store, key = ModuleSettings.DUMP_HDRT, title = tr("HDRTransform 转储"),
+                    summary = tr("大师主图和快图的 HDR 输入、SDR 输出"))
             }
         }
         item(key = "log") {
             Card(modifier = cardModifier) {
                 SwitchPreference(
-                    title = "开启日志",
-                    summary = "持续记录系统日志，复现问题后再导出",
+                    title = tr("开启日志"),
+                    summary = tr("持续记录系统日志，复现问题后再导出"),
                     checked = recording == true,
                     enabled = recording != null && !busy,
                     onCheckedChange = { on ->
@@ -272,12 +274,12 @@ internal fun LogScreen(padding: PaddingValues, nestedScroll: NestedScrollConnect
                             }
                             recording = withContext(Dispatchers.IO) { LogCapture.running(context.applicationContext) }
                             busy = false
-                            if (!ok) Toast.makeText(context, "没有 Root 授权，无法记录", Toast.LENGTH_SHORT).show()
+                            if (!ok) Toast.makeText(context, tr("没有 Root 授权，无法记录"), Toast.LENGTH_SHORT).show()
                         }
                     },
                 )
                 BasicComponent(
-                    title = if (busy) "处理中" else "导出日志",
+                    title = if (busy) tr("处理中") else tr("导出日志"),
                     onClick = { if (!busy) export.launch(LogExport.fileName()) },
                 )
             }
